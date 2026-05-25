@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cuestionario de Influencias · Externado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:      #1ead74;
+      --green-dark: #128a57;
+      --green-dim:  rgba(30, 173, 116, 0.1);
+      --green-glow: rgba(30, 173, 116, 0.25);
+      --bg:         #f0ece3;
+      --surface:    #ffffff;
+      --border:     rgba(30, 173, 116, 0.18);
+      --border-mid: rgba(30, 173, 116, 0.35);
+      --text:       #1b2d22;
+      --text-sub:   #5e7a6c;
+      --text-dim:   #9db5aa;
+      --shadow:     0 2px 48px rgba(27, 45, 34, 0.09), 0 0 0 1px rgba(30, 173, 116, 0.07);
+      --ff-display: 'Cormorant Garamond', Georgia, serif;
+      --ff-body:    'DM Sans', system-ui, sans-serif;
+      --ease:       0.22s ease;
+    }
+
+    body {
+      font-family: var(--ff-body);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 70% 50% at 10% 15%, rgba(30, 173, 116, 0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 90% 80%, rgba(30, 173, 116, 0.05) 0%, transparent 65%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+    }
+
+    /* ── CONTAINER ─────────────────────────────────────── */
+    .container {
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      max-width: 660px;
+      width: 100%;
+      padding: 52px 48px;
+      margin: 52px 0;
+      border-radius: 6px;
+      border-top: 3px solid var(--green);
+      position: relative;
+      animation: fadeUp 0.55s ease both;
+    }
+
+    /* ── LOGO ───────────────────────────────────────────── */
+    .logo {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .logo img {
+      max-height: 46px;
+    }
+
+    /* ── DIVIDER ────────────────────────────────────────── */
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: var(--green);
+      opacity: 0.35;
+      margin: 18px auto 26px;
+      border-radius: 2px;
+    }
+
+    /* ── HEADINGS ───────────────────────────────────────── */
+    h2 {
+      font-family: var(--ff-display);
+      font-size: clamp(1.65rem, 4vw, 2.2rem);
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    /* ── INTRO SECTION ──────────────────────────────────── */
+    #info-escala p {
+      color: var(--text-sub);
+      font-size: 0.97rem;
+      line-height: 1.75;
+      margin-bottom: 28px;
+      font-weight: 300;
+    }
+
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 36px;
+    }
+    .scale-item {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 5px 10px;
+      text-align: center;
+      background: rgba(30, 173, 116, 0.03);
+      transition: border-color var(--ease), background var(--ease);
+    }
+    .scale-item:hover {
+      border-color: var(--border-mid);
+      background: var(--green-dim);
+    }
+    .scale-item .num {
+      font-family: var(--ff-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--green);
+      display: block;
+      line-height: 1;
+    }
+    .scale-item .desc {
+      font-size: 0.63rem;
+      color: var(--text-sub);
+      line-height: 1.35;
+      margin-top: 5px;
+      display: block;
+      letter-spacing: 0.01em;
+    }
+
+    /* Original list kept in DOM, not referenced by JS */
+    #info-escala ul { display: none; }
+
+    /* ── ACTION BUTTONS (start & next) ──────────────────── */
+    /* Target by ID to avoid any cascade conflict with rating buttons */
+    #start-btn,
+    #next-btn {
+      font-family: var(--ff-body);
+      background: var(--green);
+      border: none;
+      color: #fff;
+      padding: 14px 24px;
+      margin-top: 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block;
+      width: 100%;
+      transition: background var(--ease), transform var(--ease), box-shadow var(--ease);
+    }
+    #start-btn:hover,
+    #next-btn:hover:not(:disabled) {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px var(--green-glow);
+    }
+    #start-btn:active,
+    #next-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    #next-btn:disabled {
+      background: rgba(30, 173, 116, 0.22);
+      color: rgba(255, 255, 255, 0.5);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ── QUESTIONNAIRE ──────────────────────────────────── */
+    #cuestionario { animation: fadeUp 0.4s ease both; }
+
+    .progress-text {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-align: center;
+      margin-bottom: 10px;
+      font-family: var(--ff-body);
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: rgba(30, 173, 116, 0.12);
+      border-radius: 2px;
+      margin-bottom: 44px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 2px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .primicia {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      color: var(--text-dim);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-family: var(--ff-display);
+      font-size: clamp(1.2rem, 3.8vw, 1.6rem);
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 40px;
+      line-height: 1.45;
+      min-height: 3.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── RATING BUTTONS ─────────────────────────────────── */
+    /* Fully isolated from the #start-btn / #next-btn styles above */
+    .rating-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rating-buttons button {
+      /* Reset */
+      all: unset;
+      /* Layout */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      /* Visual */
+      border-radius: 50%;
+      border: 1.5px solid var(--border-mid);
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--ff-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      /* Motion */
+      transition: all var(--ease);
+      box-sizing: border-box;
+    }
+
+    .rating-buttons button:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-dim);
+      transform: scale(1.1);
+      box-shadow: 0 0 16px var(--green-glow);
+    }
+
+    .rating-buttons button.selected {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+      transform: scale(1.12);
+      box-shadow: 0 4px 20px var(--green-glow);
+    }
+
+    .rating-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-bottom: 4px;
+    }
+    .rating-labels span {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── RESULTS ────────────────────────────────────────── */
+    #resultado {
+      text-align: center;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .termometro-container {
+      display: flex;
+      justify-content: center;
+      gap: 36px;
+      margin: 32px 0 36px;
+    }
+
+    .termometro-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .termometro-porcentaje {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1;
+      min-height: 1.6rem;
+    }
+
+    .termometro {
+      width: 52px;
+      height: 180px;
+      background: rgba(30, 173, 116, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .termometro-fill {
+      width: 100%;
+      position: absolute;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(180deg, var(--green) 0%, rgba(30, 173, 116, 0.5) 100%);
+      border-radius: 26px;
+      transition: height 1.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .termometro-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    #resultado-final {
+      font-family: var(--ff-display);
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 22px 24px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      border-radius: 4px;
+      text-align: left;
+      background: rgba(30, 173, 116, 0.04);
+    }
+
+    /* ── ANIMATIONS ─────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── MOBILE ─────────────────────────────────────────── */
+    @media (max-width: 540px) {
+      .container { padding: 36px 24px; margin: 28px 0; }
+      .rating-buttons button { width: 48px; height: 48px; font-size: 1.1rem; }
+      .rating-buttons { gap: 7px; }
+      .termometro-container { gap: 20px; }
+      .termometro { width: 46px; }
+      .scale-grid { gap: 4px; }
+      .scale-item { padding: 10px 3px 8px; }
+      .scale-item .num { font-size: 1.5rem; }
+    }
+
+    @media (max-width: 380px) {
+      .rating-buttons button { width: 42px; height: 42px; }
+      .rating-buttons { gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="logo-externado.png" alt="Logo Universidad Externado" />
+    </div>
+
+    <!-- ── INTRO ───────────────────────────────────────── -->
+    <div id="info-escala">
+      <h2>Explicación de la escala</h2>
+      <div class="divider"></div>
+      <p>Vamos a realizar el cuestionario de influencias. Por favor selecciona del 1 (en desacuerdo) al 5 (totalmente de acuerdo) según tu opinión.</p>
+      <div class="scale-grid">
+        <div class="scale-item"><span class="num">1</span><span class="desc">Muy en desacuerdo</span></div>
+        <div class="scale-item"><span class="num">2</span><span class="desc">En desacuerdo</span></div>
+        <div class="scale-item"><span class="num">3</span><span class="desc">Neutral</span></div>
+        <div class="scale-item"><span class="num">4</span><span class="desc">De acuerdo</span></div>
+        <div class="scale-item"><span class="num">5</span><span class="desc">Muy de acuerdo</span></div>
+      </div>
+      <!-- Original list kept in DOM (hidden), not referenced by JS -->
+      <ul>
+        <li><strong>1:</strong> Muy en desacuerdo</li>
+        <li><strong>2:</strong> En desacuerdo</li>
+        <li><strong>3:</strong> Neutral</li>
+        <li><strong>4:</strong> De acuerdo</li>
+        <li><strong>5:</strong> Muy de acuerdo</li>
+      </ul>
+      <button id="start-btn">Empezar</button>
+    </div>
+
+    <!-- ── QUESTIONNAIRE ───────────────────────────────── -->
+    <div id="cuestionario" style="display:none;">
+      <div class="progress-text" id="progress-text">Pregunta 1 de 3 (0%)</div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="primicia">¿Qué influye más en tu decisión vocacional?</div>
+      <div class="question-text" id="question-text">Pregunta aparecerá aquí</div>
+      <div class="rating-buttons" id="rating-buttons"></div>
+      <div class="rating-labels">
+        <span>En desacuerdo</span>
+        <span>De acuerdo</span>
+      </div>
+      <button id="next-btn" disabled>Siguiente</button>
+    </div>
+
+    <!-- ── RESULTS ─────────────────────────────────────── -->
+    <div id="resultado" style="display:none;">
+      <h2>Resultados</h2>
+      <div class="divider"></div>
+      <div class="termometro-container">
+        <div class="termometro-wrapper">
+          <div class="termometro-porcentaje" id="pct-familiar"></div>
+          <div class="termometro">
+            <div id="fill-familiar" class="termometro-fill"></div>
+          </div>
+          <div class="termometro-label">Familiar</div>
+        </div>
+        <div class="termometro-wrapper">
+          <div class="termometro-porcentaje" id="pct-personal"></div>
+          <div class="termometro">
+            <div id="fill-personal" class="termometro-fill"></div>
+          </div>
+          <div class="termometro-label">Personal</div>
+        </div>
+        <div class="termometro-wrapper">
+          <div class="termometro-porcentaje" id="pct-contextual"></div>
+          <div class="termometro">
+            <div id="fill-contextual" class="termometro-fill"></div>
+          </div>
+          <div class="termometro-label">Contextual</div>
+        </div>
+      </div>
+      <div id="resultado-final"></div>
+    </div>
+  </div>
+
+  <script>
+    const preguntas = [
+  { texto: "¿Tus padres o cuidadores influyen directamente en tu decisión vocacional?", categoria: "Familiar" },
+  { texto: "¿Tu familia espera que estudies una carrera específica?", categoria: "Familiar" },
+  { texto: "¿Tu situación económica familiar influye en tu decisión?", categoria: "Familiar" },
+  { texto: "¿Tienes modelos a seguir dentro de tu familia?", categoria: "Familiar" },
+  { texto: "¿Sientes apoyo emocional de tu familia para tomar decisiones?", categoria: "Familiar" },
+  { texto: "¿Tienes claridad sobre lo que te apasiona?", categoria: "Personal" },
+  { texto: "¿Te conoces lo suficiente para saber qué quieres estudiar?", categoria: "Personal" },
+  { texto: "¿Confías en tu capacidad para tomar decisiones?", categoria: "Personal" },
+  { texto: "¿Tienes metas personales definidas?", categoria: "Personal" },
+  { texto: "¿Te interesa elegir una carrera acorde a tus talentos?", categoria: "Personal" },
+  { texto: "¿Tienes acceso a información sobre programas académicos?", categoria: "Contextual" },
+  { texto: "¿Te afecta la opinión de tus amigos al decidir?", categoria: "Contextual" },
+  { texto: "¿Tu entorno escolar te ha orientado vocacionalmente?", categoria: "Contextual" },
+  { texto: "¿Consideras las oportunidades laborales al decidir?", categoria: "Contextual" },
+  { texto: "¿Crees que el contexto social o político afecta tu decisión?", categoria: "Contextual" },
+];
+
+    let respuestas = new Array(preguntas.length).fill(0);
+    let preguntaActual = 0;
+
+    const startBtn = document.getElementById("start-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    const infoEscalaDiv = document.getElementById("info-escala");
+    const cuestionarioDiv = document.getElementById("cuestionario");
+    const resultadoDiv = document.getElementById("resultado");
+    const ratingButtonsDiv = document.getElementById("rating-buttons");
+    const questionText = document.getElementById("question-text");
+    const progressText = document.getElementById("progress-text");
+
+    const fillFamiliar = document.getElementById("fill-familiar");
+    const fillPersonal = document.getElementById("fill-personal");
+    const fillContextual = document.getElementById("fill-contextual");
+
+    const pctFamiliar = document.getElementById("pct-familiar");
+    const pctPersonal = document.getElementById("pct-personal");
+    const pctContextual = document.getElementById("pct-contextual");
+    const resultadoFinal = document.getElementById("resultado-final");
+
+    startBtn.onclick = () => {
+      infoEscalaDiv.style.display = "none";
+      cuestionarioDiv.style.display = "block";
+      mostrarPregunta();
+    };
+
+    nextBtn.onclick = () => {
+      if (preguntaActual < preguntas.length - 1) {
+        preguntaActual++;
+        mostrarPregunta();
+      } else {
+        cuestionarioDiv.style.display = "none";
+        mostrarResultados();
+      }
+    };
+
+const progressBar = document.getElementById("progress-bar");
+
+    function mostrarPregunta() {
+      const pregunta = preguntas[preguntaActual];
+      questionText.textContent = pregunta.texto;
+      ratingButtonsDiv.innerHTML = "";
+
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+        btn.value = i;
+        btn.onclick = () => {
+          respuestas[preguntaActual] = i;
+          marcarSeleccion(i);
+          nextBtn.disabled = false;
+        };
+        ratingButtonsDiv.appendChild(btn);
+      }
+
+      marcarSeleccion(respuestas[preguntaActual]);
+      nextBtn.disabled = respuestas[preguntaActual] === 0;
+
+      const porcentaje = Math.round(((preguntaActual + 1) / preguntas.length) * 100);
+      progressText.textContent = `Pregunta ${preguntaActual + 1} de ${preguntas.length} (${porcentaje}%)`;
+      progressBar.style.width = porcentaje + "%";
+      nextBtn.textContent = (preguntaActual === preguntas.length - 1) ? "Ver resultados" : "Siguiente";
+    }
+
+
+    function marcarSeleccion(valor) {
+      Array.from(ratingButtonsDiv.children).forEach(btn => {
+        btn.classList.toggle("selected", btn.value == valor);
+      });
+    }
+
+        function mostrarResultados() {
+      resultadoDiv.style.display = "block";
+
+      const sum = { Familiar: 0, Personal: 0, Contextual: 0 };
+      const count = { Familiar: 0, Personal: 0, Contextual: 0 };
+
+      // Sumar puntuaciones por categoría
+      preguntas.forEach((pregunta, idx) => {
+        sum[pregunta.categoria] += respuestas[idx];
+        count[pregunta.categoria]++;
+      });
+
+      // Calcular porcentajes (sobre una escala máxima de 5)
+      const porcentajeFamiliar = count.Familiar ? (sum.Familiar / (count.Familiar * 5)) * 100 : 0;
+      const porcentajePersonal = count.Personal ? (sum.Personal / (count.Personal * 5)) * 100 : 0;
+      const porcentajeContextual = count.Contextual ? (sum.Contextual / (count.Contextual * 5)) * 100 : 0;
+
+      // Asignar porcentajes visuales
+      fillFamiliar.style.height = porcentajeFamiliar + "%";
+      fillPersonal.style.height = porcentajePersonal + "%";
+      fillContextual.style.height = porcentajeContextual + "%";
+
+      pctFamiliar.textContent = Math.round(porcentajeFamiliar) + "%";
+      pctPersonal.textContent = Math.round(porcentajePersonal) + "%";
+      pctContextual.textContent = Math.round(porcentajeContextual) + "%";
+
+      // Mostrar resultado final según la categoría predominante
+      const influencias = [
+        { categoria: "Familiar", valor: porcentajeFamiliar },
+        { categoria: "Personal", valor: porcentajePersonal },
+        { categoria: "Contextual", valor: porcentajeContextual },
+      ];
+
+      influencias.sort((a, b) => b.valor - a.valor);
+
+      resultadoFinal.textContent = `Tu principal influencia vocacional es de tipo: ${influencias[0].categoria}`;
+    }
+  </script>
+</body>
+</html>
